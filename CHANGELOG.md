@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/BirdeeHub/shelly/compare/v0.1.2...v0.1.3) (2026-11-30)
+
+
+### Performance Improvements
+
+* **resolve:** slightly faster checking ([69e4a41](https://github.com/BirdeeHub/shelly/commit/69e4a414ce4f0d45aaaf3728a3090fb3df3e0ce8))
+
 ## [0.1.2](https://github.com/BirdeeHub/shelly/compare/v0.1.1...v0.1.2) (2026-11-30)
 
 
