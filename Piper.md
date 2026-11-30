@@ -122,7 +122,7 @@ local function creator(new, root_opts, parent)
 		get_extra_child_meta = root_opts.get_extra_child_meta,
 	}
 	for _, f in ipairs(new_mt.decorators) do
-		f(new, parent, capabilities)
+		f(new, capabilities, parent)
 	end
 
 	-- no return: Piper keeps and returns the configured `new` root

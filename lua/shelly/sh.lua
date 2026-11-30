@@ -22,7 +22,15 @@
 ---@field [any] any
 
 ---@alias Shelly.Sh.RunCmd fun(get_command: fun(): string, self: Shelly.Sh.Command | Piper.CommandCalled, resolve: Piper.ResolveChecker): Shelly.Sh.Result
----@alias Shelly.Sh.Decorator fun(new: Shelly.Sh.Root, parent: Shelly.Sh.Root, capabilities: table)
+
+---The limited root options handed to decorators when a root is cloned.
+---@class Shelly.Sh.DecoratorCapabilities
+---@field set_meta fun(key: any, value: any)
+---@field get_meta fun(key: any): any
+---@field set_child_meta fun(key: any, value: any)
+---@field get_extra_child_meta fun(key: any): any
+
+---@alias Shelly.Sh.Decorator fun(new: Shelly.Sh.Root, capabilities: Shelly.Sh.DecoratorCapabilities, parent: Shelly.Sh.Root)
 
 ---The exposed metatable of a configured sh root after its creator has run.
 ---@class Shelly.Sh.RootMeta
@@ -619,7 +627,7 @@ local function creator(new, root_opts, parent)
 		get_extra_child_meta = root_opts.get_extra_child_meta,
 	}
 	for _, f in ipairs(new_mt.decorators) do
-		f(new, parent, capabilities)
+		f(new, capabilities, parent)
 	end
 end
 

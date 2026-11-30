@@ -6,6 +6,40 @@ define("root configuration is hidden", function()
 	ok(getmetatable(sh[nil]).set_creator == nil, "cloned sh roots keep set_creator hidden")
 end)
 
+define("decorator arguments", function()
+	local root = require("shelly").sh[nil]
+	local seen_new, seen_capabilities, seen_parent
+	table.insert(getmetatable(root).decorators, function(new, capabilities, parent)
+		seen_new, seen_capabilities, seen_parent = new, capabilities, parent
+	end)
+
+	local clone = root[nil]
+
+	ok(seen_new == clone, "decorators receive the new root first")
+	ok(type(seen_capabilities) == "table", "decorators receive capabilities second")
+	ok(seen_parent == root, "decorators receive the parent root third")
+	ok(type(seen_capabilities.set_meta) == "function", "capabilities expose set_meta")
+	ok(type(seen_capabilities.get_meta) == "function", "capabilities expose get_meta")
+	ok(type(seen_capabilities.set_child_meta) == "function", "capabilities expose set_child_meta")
+	ok(
+		type(seen_capabilities.get_extra_child_meta) == "function",
+		"capabilities expose get_extra_child_meta"
+	)
+	ok(seen_capabilities.set_resolver == nil, "capabilities are limited to the exposed settings")
+end)
+
+define("decorators configure clones through capabilities", function()
+	local root = require("shelly").sh[nil]
+	table.insert(getmetatable(root).decorators, function(_, capabilities)
+		capabilities.set_meta("__tostring", function()
+			return "decorated root"
+		end)
+	end)
+
+	local clone = root[nil]
+	ok(tostring(clone) == "decorated root", "a decorator can install a root metamethod through capabilities")
+end)
+
 define("command output", function()
 	ok(tostring(sh.seq(1, 5)) == "1\n2\n3\n4\n5", "seq 1 5")
 
