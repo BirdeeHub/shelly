@@ -187,6 +187,9 @@ local function clean_ctx(context, meta)
 end
 local function mkResolver(ctx)
 	return function(v)
+		if type(v) ~= "table" then
+			return nil
+		end
 		local ok, reply = pcall(function()
 			return v[ctx.shared.SECRET]
 		end)
