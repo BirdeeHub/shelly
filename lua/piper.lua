@@ -135,10 +135,11 @@ local function newindex(...)
 		end
 		if type(key) == "table" and key[1] and #key == 1 then
 			key = key[1]
-			if type(rawget(options, key)) ~= "table" then
+			local t = rawget(options, key)
+			if type(t) ~= "table" then
 				options[key] = value
 			else
-				recUpdate(options[key], value)
+				recUpdate(t, value)
 			end
 		elseif type(key) == "table" and #key > 1 then
 			setNested(options, value, key)
@@ -167,7 +168,7 @@ local function default_resolver(self, resolve)
 end
 local function default_option_passer(meta, ctx)
 	local new = {}
-	for k, v in pairs(meta or {}) do
+	for k, v in pairs(meta) do
 		new[k] = v
 	end
 	return new
@@ -187,13 +188,11 @@ end
 local function mkResolver(ctx)
 	return function(v)
 		local ok, reply = pcall(function()
-			return v[ctx.shared.SECRET] or nil
+			return v[ctx.shared.SECRET]
 		end)
 		if ok and type(reply) == "table" and reply.SECRET == ctx.shared.REPLY and type(reply.ctx) == "table" then
 			local context = reply.ctx
-			local meta = context.meta.__metatable or {}
-			context.meta.__metatable = meta
-			return clean_ctx(context, meta)
+			return clean_ctx(context, context.meta.__metatable)
 		else
 			return nil
 		end
@@ -207,35 +206,35 @@ local function mkRootOpts(ctx)
 		newindex = newindex,
 		resolve = mkResolver(ctx),
 		set_resolver = function(resolver)
-			rawset(ctx.shared, "resolver", resolver)
+			ctx.shared.resolver = resolver
 		end,
 		get_resolver = function()
-			return rawget(ctx.shared, "resolver")
+			return ctx.shared.resolver
 		end,
 		set_creator = function(creator)
-			rawset(ctx.shared, "creator", creator)
+			ctx.shared.creator = creator
 		end,
 		get_creator = function()
-			return rawget(ctx.shared, "creator")
+			return ctx.shared.creator
 		end,
 		set_special_call_action = function(action)
-			rawset(ctx.shared, "special_call_action", action)
+			ctx.shared.special_call_action = action
 		end,
 		get_special_call_action = function()
-			return rawget(ctx.shared, "special_call_action")
+			return ctx.shared.special_call_action
 		end,
 		set_option_passer = function(option_passer)
-			rawset(ctx.shared, "option_passer", option_passer)
+			ctx.shared.option_passer = option_passer
 		end,
 		get_option_passer = function()
-			return rawget(ctx.shared, "option_passer")
+			return ctx.shared.option_passer
 		end,
 		set_secrets = function(SECRET, REPLY)
 			if type(SECRET) ~= "table" or type(REPLY) ~= "table" then
 				error("both SECRET and REPLY must be tables!")
 			end
-			rawset(ctx.shared, "SECRET", SECRET)
-			rawset(ctx.shared, "REPLY", REPLY)
+			ctx.shared.SECRET = SECRET
+			ctx.shared.REPLY = REPLY
 		end,
 		set_meta = function(k, val)
 			if k == "__index" then
@@ -243,21 +242,21 @@ local function mkRootOpts(ctx)
 			elseif k == "__metatable" then
 				error("meta-value: `" .. k .. "` for the root object should be set via getmetatable directly!")
 			else
-				rawset(ctx.meta, k, val)
+				ctx.meta[k] = val
 			end
 		end,
 		get_meta = function(k)
-			return rawget(ctx.meta, k)
+			return ctx.meta[k]
 		end,
 		set_child_meta = function(k, val)
 			if k == "__index" or k == "__call" then
 				error("meta-value: `" .. k .. "` is internal to this library and cannot be set!")
 			else
-				rawset(ctx.shared.extra_child_mt or {}, k, val)
+				ctx.shared.extra_child_mt[k] = val
 			end
 		end,
 		get_extra_child_meta = function(k)
-			return rawget(ctx.shared.extra_child_mt or {}, k)
+			return ctx.shared.extra_child_mt[k]
 		end,
 	}
 end
@@ -306,10 +305,8 @@ local function mkModuleTable(full_parent, parent_ctx, name, message, from_call, 
 			local v = select(i, ...)
 			ctx.args[i] = v
 		end
-		local parent_meta_meta = parent_ctx.meta.__metatable or {}
-		parent_ctx.meta.__metatable = parent_meta_meta
-		local opts, msg = (ctx.shared.option_passer or default_option_passer)(parent_meta_meta, clean_ctx(ctx))
-		ctx.meta = recUpdate({ __metatable = {} }, ctx.shared.extra_child_mt or {}, {
+		local opts, msg = (ctx.shared.option_passer or default_option_passer)(parent_ctx.meta.__metatable, clean_ctx(ctx))
+		ctx.meta = recUpdate({ __metatable = {} }, ctx.shared.extra_child_mt, {
 			__call = function(self, ...)
 				if ctx.from_call then
 					local action = ctx.shared.special_call_action
@@ -334,7 +331,10 @@ local function mkModuleTable(full_parent, parent_ctx, name, message, from_call, 
 				return mkModuleTable(self, ctx, cmd, msg, false)
 			end,
 			__metatable = opts,
-		}, { __metatable = {} })
+		})
+		if type(ctx.meta.__metatable) ~= "table" then
+			ctx.meta.__metatable = {}
+		end
 		return setmetatable({}, ctx.meta)
 	end
 end
