@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/BirdeeHub/shelly/compare/v0.1.1...v0.1.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* **overly ornate code:** unnecessary rawget and rawset removed ([6e48a70](https://github.com/BirdeeHub/shelly/commit/6e48a7097fa5171dbd03ccdae346a7999b00cb84))
+
 ## [0.1.1](https://github.com/BirdeeHub/shelly/compare/v0.1.0...v0.1.1) (2026-11-30)
 
 
