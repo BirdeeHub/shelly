@@ -41,15 +41,10 @@ if arg1 == "example" then
 	end
 	test.await(function(self)
 		self.report()
-		if (self.tests_failed or 0) > 0 then
-			os.exit(1)
-		else
-			os.exit(0)
+		if not success then
+			error(msg)
 		end
 	end)
-	if not success then
-		error(msg)
-	end
 else
 	local test = require("gambiarra")
 

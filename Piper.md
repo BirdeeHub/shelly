@@ -191,7 +191,7 @@ A cleaned context is a plain table:
 {
 	name      = <string>,   -- the key used to build this command
 	meta      = <table>,    -- live exposed metatable / options of the command
-	args      = <table>,    -- call arguments, in order; nested commands are raw values
+	args      = <table>,    -- call arguments in order; nested commands are raw values; args.n is always the argument count, including holes
 	cache     = <table>,    -- shared per-command scratch table, initially empty, shared across resolutions
 	parent    = <table>,    -- raw root or command this was built from
 	message   = <any>,      -- optional second return of the option passer

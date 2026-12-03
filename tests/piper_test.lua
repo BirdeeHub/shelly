@@ -22,6 +22,7 @@ define("command creation and default resolution", function()
 	ok(type(ctx) == "table", "[nil] resolves with the default resolver")
 	ok(ctx.name == "echo", "command name is kept in the context")
 	ok(ctx.args[1] == "hello" and ctx.args[2] == 1, "arguments are kept in the context")
+	ok(ctx.args.n == 2, "the argument count is kept in the context")
 	ok(ctx.from_call == true, "a called command is marked as coming from a call")
 	ok(type(ctx.cache) == "table", "context contains a cache table")
 	ok(ctx.parent == p, "a first-level command parents the root table")
@@ -29,6 +30,13 @@ define("command creation and default resolution", function()
 	local other = p.echo()[nil]
 	ok(ctx ~= other, "each resolution produces a fresh context")
 	ok(other.parent == p, "the root parent is shared across resolutions")
+	ok(other.args.n == 0, "the argument count is present for empty calls")
+
+	local holes = p.echo("a", nil, "c")[nil]
+	ok(
+		holes.args.n == 3 and holes.args[1] == "a" and holes.args[2] == nil and holes.args[3] == "c",
+		"the argument count includes holes"
+	)
 
 	ok((p["hyphenated-name"]()[nil]).name == "hyphenated-name", "string indexing works for tricky names")
 

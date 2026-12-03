@@ -66,6 +66,17 @@ define("command arguments", function()
 	)
 end)
 
+define("argument list iteration", function()
+	local generator = require("shelly").sh[nil]
+	getmetatable(generator).run_cmd = function(get_command)
+		return { output = get_command(), exitcode = 0, signal = 0 }
+	end
+
+	ok(tostring(generator.echo("a", "b", "c")) == "echo a b c", "argument count metadata is not rendered")
+	ok(tostring(generator.echo()) == "echo", "commands without arguments render normally")
+	ok(tostring(generator.echo("a", nil, "c")) == "echo a c", "holes are skipped without losing later arguments")
+end)
+
 define("command pipelines", function()
 	ok(tostring(sh.wc(sh.seq(1, 10), "-l")) == "10", "nested pipeline")
 

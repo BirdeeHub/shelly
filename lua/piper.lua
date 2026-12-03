@@ -304,10 +304,7 @@ local function mkModuleTable(full_parent, parent_ctx, name, message, from_call, 
 		}
 		return setmetatable({}, ctx.meta), root_opts
 	else
-		for i = 1, select("#", ...) do
-			local v = select(i, ...)
-			ctx.args[i] = v
-		end
+		ctx.args = pack(...)
 		local opts, msg = (ctx.shared.option_passer or default_option_passer)(parent_ctx.meta.__metatable, clean_ctx(ctx))
 		ctx.meta = recUpdate({ __metatable = {} }, ctx.shared.extra_child_mt, {
 			__call = function(self, ...)

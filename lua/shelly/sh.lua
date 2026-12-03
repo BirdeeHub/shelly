@@ -306,29 +306,31 @@ local function render_command(ctx, resolve, prefix, sep)
 		table.insert(inputs, prefix)
 	end
 	local args = {}
-	for _, i in ipairs(sorted_keys(ctx.args)) do
+	for i = 1, ctx.args.n do
 		local value = ctx.args[i]
-		local nodes = collect_chain(value, resolve)
-		if nodes then
-			local opener_index = find_opener(nodes)
-			if opener_index and SUBSTITUTIONS[nodes[opener_index].name] then
-				table.insert(args, (render_sequence(nodes, opener_index, nil, resolve)))
-			else
-				table.insert(inputs, (render_sequence(nodes, 1, nil, resolve)))
-			end
-		elseif type(value) == "string" and escape then
-			table.insert(args, escape_arg(value))
-		elseif type(value) == "table" then
-			local flags = {}
-			for _, k in ipairs(sorted_keys(value)) do
-				local flag = (opts.render_table_arg or arg_tbl)(k, value[k], opts)
-				if flag then
-					table.insert(flags, flag)
+		if value ~= nil then
+			local nodes = collect_chain(value, resolve)
+			if nodes then
+				local opener_index = find_opener(nodes)
+				if opener_index and SUBSTITUTIONS[nodes[opener_index].name] then
+					table.insert(args, (render_sequence(nodes, opener_index, nil, resolve)))
+				else
+					table.insert(inputs, (render_sequence(nodes, 1, nil, resolve)))
 				end
+			elseif type(value) == "string" and escape then
+				table.insert(args, escape_arg(value))
+			elseif type(value) == "table" then
+				local flags = {}
+				for _, k in ipairs(sorted_keys(value)) do
+					local flag = (opts.render_table_arg or arg_tbl)(k, value[k], opts)
+					if flag then
+						table.insert(flags, flag)
+					end
+				end
+				table.insert(args, table.concat(flags, " "))
+			else
+				table.insert(args, tostring(value))
 			end
-			table.insert(args, table.concat(flags, " "))
-		else
-			table.insert(args, tostring(value))
 		end
 	end
 
