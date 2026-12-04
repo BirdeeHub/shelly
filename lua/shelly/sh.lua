@@ -261,6 +261,30 @@ local function find_opener(nodes)
 	return nil
 end
 
+local function close_name(close)
+	return type(close) == "table" and close.name or close
+end
+
+local function indexed_redirects(node)
+	local redirects = {}
+	local args = node.args
+	local n = args and (args.n or 0) or 0
+	for i = 1, n do
+		local value = args[i]
+		if value ~= nil then
+			table.insert(redirects, tostring(value))
+		end
+	end
+	local opts = node.meta and node.meta.opts
+	local redirect_opts = opts and opts.redirects
+	if redirect_opts then
+		for _, value in ipairs(redirect_opts) do
+			table.insert(redirects, tostring(value))
+		end
+	end
+	return next(redirects) and redirects or nil
+end
+
 local function take_indexed_marks(nodes, at)
 	local close
 	local sep
@@ -270,7 +294,10 @@ local function take_indexed_marks(nodes, at)
 		local name = node.name
 		if CLOSERS[name] then
 			close = close or {}
-			table.insert(close, name)
+			table.insert(close, {
+				name = name,
+				redirects = indexed_redirects(node),
+			})
 		elseif SEPARATORS[name] then
 			sep = name
 		else
@@ -390,10 +417,15 @@ render_sequence = function(nodes, start, expected_close, resolve)
 				error("Shelly syntax error: missing `" .. opener.close .. "`")
 			end
 			local close = table.remove(closers, 1)
-			if close ~= opener.close then
-				error("Shelly syntax error: expected `" .. opener.close .. "`, got `" .. close .. "`")
+			local name = close_name(close)
+			if name ~= opener.close then
+				error("Shelly syntax error: expected `" .. opener.close .. "`, got `" .. name .. "`")
 			end
-			out = append_text(out, opener.wrap(inner))
+			local wrapped = opener.wrap(inner)
+			if type(close) == "table" and close.redirects then
+				wrapped = append_text(wrapped, table.concat(close.redirects, " "))
+			end
+			out = append_text(out, wrapped)
 			i = next_i
 			if closers and #closers > 0 then
 				return trim(out), i, inner_sep, closers
@@ -437,7 +469,7 @@ render_sequence = function(nodes, start, expected_close, resolve)
 
 			if close then
 				if not expected_close then
-					error("Shelly syntax error: unexpected `" .. close[1] .. "`")
+					error("Shelly syntax error: unexpected `" .. close_name(close[1]) .. "`")
 				end
 				local remaining = {}
 				for idx, value in ipairs(close) do

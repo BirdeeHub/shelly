@@ -207,7 +207,14 @@ Groups can be nested and used as pipeline inputs:
 print(sh["{"].echo "start" ";" ["("].echo "a" .tr("a-z", "A-Z") ")" "&&" .echo "ok" "||" .echo "fail" "}" "&&" .echo("finished", sh["$("].echo "nested" ")") ";" .echo "last")
 ```
 
-Separators (`";"`, `"&&"`, `"||"`, `"|"`) and closers (`")"`, `"}"`) can be applied either as second calls or as index keys after a command; an indexed marker is equivalent to a second call on the preceding command. When several markers follow a command, they are applied in order, so a later separator overrides an earlier one. Redirects (`"2>&1"`, `"2>/dev/null"`, `">/dev/null"`) remain second-call-only: use `sh.ls("/missing")("2>/dev/null")`, not `sh["2>/dev/null"].ls("/missing")`. A marker before any command, an unknown call string, or a mismatched or missing closer is a syntax error.
+Separators (`";"`, `"&&"`, `"||"`, `"|"`) and closers (`")"`, `"}"`) can be applied either as second calls or as index keys after a command. When several markers follow a command, they are applied in order, so a later separator overrides an earlier one. Redirects (`"2>&1"`, `"2>/dev/null"`, `">/dev/null"`) remain second-call-only: use `sh.ls("/missing")("2>/dev/null")`, not `sh["2>/dev/null"].ls("/missing")`. A marker before any command, an unknown call string, or a mismatched or missing closer is a syntax error.
+
+An indexed closer is a command of its own. Redirects passed to it, either as call arguments or by later redirect calls, apply to the closed group instead of the command before it. Redirects applied to the command before a called closer stay inside the group.
+
+```lua
+-- $ ( printf %s one ; printf %s two ) >/dev/null
+print(sh["("].printf("%s", "one") ";" .printf("%s", "two")[")"](">/dev/null"))
+```
 
 ### Concatenating output
 

@@ -77,6 +77,36 @@ define("argument list iteration", function()
 	ok(tostring(generator.echo("a", nil, "c")) == "echo a c", "holes are skipped without losing later arguments")
 end)
 
+define("redirect scope with indexed closers", function()
+	local generator = require("shelly").sh[nil]
+	getmetatable(generator).run_cmd = function(get_command)
+		return { output = get_command(), exitcode = 0, signal = 0 }
+	end
+
+	ok(
+		tostring(generator["("].echo("last")(">/dev/null")(")")) == "( echo last >/dev/null )",
+		"redirects on the command before a called closer stay inside the group"
+	)
+	ok(
+		tostring(generator["("].echo("last")(")")(">/dev/null")) == "( echo last >/dev/null )",
+		"redirects on the command after a called closer stay inside the group"
+	)
+	ok(
+		tostring(generator["("].echo("last")[")"](">/dev/null")) == "( echo last ) >/dev/null",
+		"arguments to an indexed closer redirect the closed group"
+	)
+	ok(
+		tostring(generator["("].echo("last")[")"](">/dev/null")("2>&1"))
+			== "( echo last ) >/dev/null 2>&1",
+		"indexed closer arguments and special call redirects stay ordered"
+	)
+	ok(
+		tostring(generator["("]["("].echo("last")[")"](">/dev/null")[")"]("2>&1"))
+			== "( ( echo last ) >/dev/null ) 2>&1",
+		"nested indexed closers redirect their own groups"
+	)
+end)
+
 define("command pipelines", function()
 	ok(tostring(sh.wc(sh.seq(1, 10), "-l")) == "10", "nested pipeline")
 
