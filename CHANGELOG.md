@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/BirdeeHub/shelly/compare/v0.1.3...v0.2.0) (2026-12-04)
+
+
+### Features
+
+* **piper.args:** added an `n` key to the context args list ([7395a9c](https://github.com/BirdeeHub/shelly/commit/7395a9c39d2562fbea28aaaa0c227db8ba886b03))
+
+
+### Bug Fixes
+
+* **shell.sh:** redirects and paired operators ([161f1c3](https://github.com/BirdeeHub/shelly/commit/161f1c34f27a4c5123a0dcd6365edfb1737d2a80))
+
 ## [0.1.3](https://github.com/BirdeeHub/shelly/compare/v0.1.2...v0.1.3) (2026-11-30)
 
 
