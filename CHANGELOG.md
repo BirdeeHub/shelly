@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/BirdeeHub/shelly/compare/v0.2.0...v0.2.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **type annotations:** args did not include n, unmarked nullables ([#9](https://github.com/BirdeeHub/shelly/issues/9)) ([06f5cce](https://github.com/BirdeeHub/shelly/commit/06f5cce2a7073903e94e68c607ad295697f7cc10))
+
 ## [0.2.0](https://github.com/BirdeeHub/shelly/compare/v0.1.3...v0.2.0) (2026-12-04)
 
 
