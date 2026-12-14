@@ -16,9 +16,9 @@
 
 ---The result cached on a resolved command. Custom result field names add fields.
 ---@class Shelly.Sh.Result
----@field output string
----@field exitcode integer
----@field signal integer
+---@field output string?
+---@field exitcode integer?
+---@field signal integer?
 ---@field [any] any
 
 ---@alias Shelly.Sh.RunCmd fun(get_command: fun(): string, self: Shelly.Sh.Command | Piper.CommandCalled, resolve: Piper.ResolveChecker): Shelly.Sh.Result
@@ -26,9 +26,9 @@
 ---The limited root options handed to decorators when a root is cloned.
 ---@class Shelly.Sh.DecoratorCapabilities
 ---@field set_meta fun(key: any, value: any)
----@field get_meta fun(key: any): any
+---@field get_meta fun(key: any): any?
 ---@field set_child_meta fun(key: any, value: any)
----@field get_extra_child_meta fun(key: any): any
+---@field get_extra_child_meta fun(key: any): any?
 
 ---@alias Shelly.Sh.Decorator fun(new: Shelly.Sh.Root, capabilities: Shelly.Sh.DecoratorCapabilities, parent: Shelly.Sh.Root)
 
@@ -60,13 +60,13 @@
 ---Called sh command. A second call configures it or reads its result.
 ---@class Shelly.Sh.Command : Piper.CommandCalled
 ---@field [any] Shelly.Sh.Pending
----@operator call: ...any
+---@operator call: ...
 ---@operator concat(any): string
 
 ---The configured root returned by `require("shelly").sh()`.
 ---@class Shelly.Sh.Root : Piper.Root
 ---@field [any] Shelly.Sh.Pending
----@operator call: ...any
+---@operator call: ...
 
 local is_5_2_plus = (function()
 	local major, minor = _VERSION:match("Lua (%d+)%.(%d+)")

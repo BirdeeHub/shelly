@@ -1,25 +1,25 @@
 ---@class Piper.Context
 ---@field name any
 ---@field meta table
----@field args any[]
+---@field args { n: integer, [integer]: any }
 ---@field cache table
 ---@field parent any
----@field message any
+---@field message any?
 ---@field from_call boolean
 
 -- Context passed to option passers: the new command's metatable does not exist yet.
 ---@class Piper.OptionContext
 ---@field name any
----@field args any[]
+---@field args { n: integer, [integer]: any }
 ---@field cache table
 ---@field parent any
----@field message any
+---@field message any?
 ---@field from_call boolean
 
 ---@alias Piper.ResolveChecker fun(value: any): Piper.Context?
----@alias Piper.Resolver fun(self: Piper.Command|Piper.CommandCalled, resolve: Piper.ResolveChecker): any
+---@alias Piper.Resolver fun(self: Piper.Command|Piper.CommandCalled, resolve: Piper.ResolveChecker): any?
 ---@alias Piper.OptionPasser fun(parent_meta: table, ctx: Piper.OptionContext): table, any?
----@alias Piper.SpecialCallAction fun(SKIP: any, self: Piper.CommandCalled, ...: any): ...any
+---@alias Piper.SpecialCallAction fun(SKIP: any, self: Piper.CommandCalled, ...: any): ...
 ---@alias Piper.OptionWriter fun(self: table, key: any, value: any)
 
 ---The full helper table passed to creators for the root being cloned.
@@ -36,16 +36,16 @@
 ---@field get_option_passer fun(): Piper.OptionPasser?
 ---@field set_secrets fun(SECRET: table, REPLY: table)
 ---@field set_meta fun(key: any, value: any)
----@field get_meta fun(key: any): any
+---@field get_meta fun(key: any): any?
 ---@field set_child_meta fun(key: any, value: any)
----@field get_extra_child_meta fun(key: any): any
+---@field get_extra_child_meta fun(key: any): any?
 
 ---@alias Piper.Creator fun(new: Piper.Root, root_opts: Piper.RootOptions, parent: Piper.Root)
 
 ---A fresh root's __metatable exposes only set_creator; the helper form removes it.
 ---All other configuration is done through Piper.RootOptions inside a creator.
 ---@class Piper.RootMeta
----@field set_creator fun(creator: Piper.Creator?)
+---@field set_creator? fun(creator: Piper.Creator?)
 ---@field [any] any
 
 ---@class Piper.Root
@@ -59,7 +59,7 @@
 -- Called command (from_call == true). A second call may be intercepted by special_call_action.
 ---@class Piper.CommandCalled
 ---@field [any] Piper.Command
----@operator call: ...any
+---@operator call: ...
 
 ---@class Piper.Module
 ---@field piper fun(creator?: Piper.Creator): Piper.Root
